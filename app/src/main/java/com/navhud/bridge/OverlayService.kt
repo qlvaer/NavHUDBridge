@@ -2,6 +2,7 @@ package com.navhud.bridge
 
 import android.app.Service
 import android.content.Intent
+import android.os.IBinder
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
@@ -25,6 +26,8 @@ class OverlayService : Service() {
     private val refreshTask = object : Runnable {
         override fun run() { render(); handler.postDelayed(this, 500) }
     }
+
+    override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
