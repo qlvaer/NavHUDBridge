@@ -2,8 +2,10 @@ package com.navhud.bridge
 
 /**
  * 与大屏固件协议对齐的帧组包器。
- * 帧: A5 | plen | turn(1) dist(2 LE) speed(2 LE) rlen(1) road(rlen) pcount(1) 点列(4*pcount) light(1) countdown(1) | checksum
- * light: 0=灭 1=红 2=黄 3=绿; countdown: 倒计时秒数(0=无)
+ * 帧: A5 | plen | turn(1) dist(2 LE) speed(2 LE) rlen(1) road(rlen) pcount(1) 点列(4*pcount)
+ *     laneL(1) cdL(1) laneS(1) cdS(1) laneR(1) cdR(1) | checksum
+ * lane: 0=灭 1=红 2=黄 3=绿; cd: 倒计时秒数(0=无)
+ * 槽位固定: L=左, S=直行, R=右
  * checksum = (0xA5 + plen + 载荷全部字节) & 0xFF
  */
 object FrameBuilder {
@@ -11,10 +13,14 @@ object FrameBuilder {
     /** 前方路径点: xm 横向(右正, 米), ym 前方距离(米) */
     data class Point(val xm: Double, val ym: Double)
 
-    const val LIGHT_OFF  = 0
-    const val LIGHT_RED  = 1
+    const val LIGHT_OFF    = 0
+    const val LIGHT_RED    = 1
     const val LIGHT_YELLOW = 2
-    const val LIGHT_GREEN = 3
+    const val LIGHT_GREEN  = 3
+
+    const val LANE_LEFT  = 0
+    const val LANE_STR   = 1
+    const val LANE_RIGHT = 2
 
     private fun le16(v: Int): ByteArray =
         byteArrayOf((v and 0xFF).toByte(), ((v shr 8) and 0xFF).toByte())
@@ -24,8 +30,12 @@ object FrameBuilder {
         dist: Int,
         speed: Int,
         road: String,
-        light: Int = LIGHT_OFF,
-        countdown: Int = 0,
+        lightL: Int = LIGHT_OFF,
+        cdL: Int = 0,
+        lightS: Int = LIGHT_OFF,
+        cdS: Int = 0,
+        lightR: Int = LIGHT_OFF,
+        cdR: Int = 0,
         pts: List<Point> = emptyList()
     ): ByteArray {
         val p = ArrayList<Byte>()
@@ -44,8 +54,9 @@ object FrameBuilder {
             le16((pt.ym * 10).toInt()).forEach { p.add(it) }
         }
 
-        p.add(light.toByte())
-        p.add((countdown and 0xFF).toByte())
+        p.add(lightL.toByte()); p.add((cdL and 0xFF).toByte())
+        p.add(lightS.toByte()); p.add((cdS and 0xFF).toByte())
+        p.add(lightR.toByte()); p.add((cdR and 0xFF).toByte())
 
         val plen = p.size
         var sum = 0xA5 + plen
