@@ -41,6 +41,6 @@ object FrameBuilder {
         for (b in p) sum += (b.toInt() and 0xFF)
         val check = (sum and 0xFF).toByte()
 
-        return byteArrayOf(0xA5, plen.toByte()) + p.toByteArray() + byteArrayOf(check)
+        return byteArrayOf(0xA5.toByte(), plen.toByte()) + p.toByteArray() + byteArrayOf(check)
     }
 }
