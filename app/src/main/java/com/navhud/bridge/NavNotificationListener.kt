@@ -38,6 +38,7 @@ class NavNotificationListener : NotificationListenerService() {
         val text = n.extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString()
 
         val snap = NavParser.parse(title, text) ?: return   // 非导航通知直接忽略
-        BridgeHub.updateGuide(snap.turn, snap.dist, snap.road)
+        BridgeHub.updateGuide(snap.turn, snap.dist, snap.road,
+            snap.nextRoad, snap.speedLimit)
     }
 }
