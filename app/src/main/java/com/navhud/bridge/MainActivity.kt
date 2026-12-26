@@ -50,7 +50,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun isListenerEnabled(): Boolean {
         val flat = Settings.Secure.getString(
-            contentResolver, Settings.Secure.ENABLED_NOTIFICATION_LISTENERS
+            contentResolver, "enabled_notification_listeners"
         )
         return flat != null && flat.contains(packageName)
     }
