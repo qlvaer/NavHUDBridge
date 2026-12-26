@@ -82,8 +82,9 @@ class NavBroadcastReceiver : BroadcastReceiver() {
         }
         straight?.let { pickedStatus = it.first; pickedCountdown = it.second }
 
-        if (pickedStatus == null) { BridgeHub.clearLight() }
-        else BridgeHub.updateLight(pickedStatus, pickedCountdown)
+        val status = pickedStatus
+        if (status == null) { BridgeHub.clearLight() }
+        else BridgeHub.updateLight(status, pickedCountdown)
     }
 
     /** 单灯 trafficLightStatus: 1=红 4=绿 -1=黄 */
